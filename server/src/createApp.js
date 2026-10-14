@@ -4,14 +4,13 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
-import path from 'path';
-import { fileURLToPath } from 'url';
 
-import { getCorsOrigins } from './config/env.js';
+import { getCorsOrigins, getTrustProxy } from './config/env.js';
 import { pingDB } from './config/mongo.js';
-import { isAppReady, setAppReady } from './config/readiness.js';
+import { isAppReady } from './config/readiness.js';
 import { protect } from './middlewares/authMiddleware.js';
 import { protectFile } from './middlewares/protectFile.js';
+import { COMPROBANTE_UPLOAD_DIR, VEHICLE_UPLOAD_DIR } from './middlewares/uploadMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
 import clientRoutes from './routes/clientRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
@@ -23,7 +22,6 @@ import settingsRoutes from './routes/settingsRoutes.js';
 import { sendError, sendSuccess } from './utils/apiResponse.js';
 import { logger } from './utils/logger.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProduction = process.env.NODE_ENV === 'production';
 
 /**
@@ -34,7 +32,7 @@ export function createApp() {
   const app = express();
   const corsOrigins = getCorsOrigins();
 
-  app.set('trust proxy', 1);
+  app.set('trust proxy', getTrustProxy());
 
   app.use(
     pinoHttp({
@@ -73,14 +71,14 @@ export function createApp() {
   app.use(
     '/uploads/vehicles',
     protectFile,
-    express.static(path.join(__dirname, '../uploads/vehicles'), {
+    express.static(VEHICLE_UPLOAD_DIR, {
       fallthrough: false,
     })
   );
   app.use(
     '/uploads/comprobantes',
     protectFile,
-    express.static(path.join(__dirname, '../uploads/comprobantes'), {
+    express.static(COMPROBANTE_UPLOAD_DIR, {
       fallthrough: false,
     })
   );
@@ -106,9 +104,10 @@ export function createApp() {
       return sendError(res, 503, 'Aplicación iniciando o MongoDB no disponible');
     }
 
+    // Un ping fallido solo afecta esta respuesta: si se marcara la app como no lista,
+    // nada la volvería a marcar como lista cuando MongoDB se recupere.
     const dbOk = await pingDB();
     if (!dbOk) {
-      setAppReady(false);
       return sendError(res, 503, 'MongoDB no responde');
     }
 

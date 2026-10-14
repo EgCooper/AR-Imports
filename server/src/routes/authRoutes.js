@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { isRegisterAllowed } from '../config/env.js';
 import { getMe, login, logout, refreshSession, register } from '../controllers/authController.js';
 import { protect } from '../middlewares/authMiddleware.js';
-import { authLimiter } from '../middlewares/rateLimiters.js';
+import { authLimiter, refreshLimiter } from '../middlewares/rateLimiters.js';
 import { sendError } from '../utils/apiResponse.js';
 
 const router = Router();
@@ -16,7 +16,7 @@ router.post('/register', authLimiter, (req, res) => {
 });
 
 router.post('/login', authLimiter, login);
-router.post('/refresh', authLimiter, refreshSession);
+router.post('/refresh', refreshLimiter, refreshSession);
 router.post('/logout', logout);
 router.get('/me', protect, getMe);
 

@@ -5,8 +5,12 @@ import { fileURLToPath } from 'url';
 import multer from 'multer';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const VEHICLE_UPLOAD_DIR = path.join(__dirname, '../../uploads/vehicles');
-export const COMPROBANTE_UPLOAD_DIR = path.join(__dirname, '../../uploads/comprobantes');
+/** Raíz de archivos subidos. UPLOAD_DIR permite ubicarla fuera del código desplegado. */
+export const UPLOAD_ROOT = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.join(__dirname, '../../uploads');
+export const VEHICLE_UPLOAD_DIR = path.join(UPLOAD_ROOT, 'vehicles');
+export const COMPROBANTE_UPLOAD_DIR = path.join(UPLOAD_ROOT, 'comprobantes');
 
 fs.mkdirSync(VEHICLE_UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(COMPROBANTE_UPLOAD_DIR, { recursive: true });

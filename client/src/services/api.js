@@ -7,9 +7,18 @@ const api = axios.create({
 
 let refreshPromise = null;
 
+const REFRESH_LOCK = 'arr-imports-auth-refresh';
+
+/**
+ * Renueva la sesión una sola vez por pestaña y, con Web Locks, una a la vez entre
+ * pestañas: el refresh token rota en cada uso, así que dos renovaciones simultáneas
+ * con el mismo token harían que la perdedora borre las cookies de la ganadora.
+ */
 async function refreshSession() {
   if (!refreshPromise) {
-    refreshPromise = api.post('/auth/refresh').finally(() => {
+    const doRefresh = () => api.post('/auth/refresh');
+    const run = navigator.locks ? navigator.locks.request(REFRESH_LOCK, doRefresh) : doRefresh();
+    refreshPromise = run.finally(() => {
       refreshPromise = null;
     });
   }

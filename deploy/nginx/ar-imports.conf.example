@@ -1,0 +1,50 @@
+# HTTPS de AR-Imports sin dominio, con el certificado de Let's Encrypt para la IP:
+#   producción → https://TU_IP        (Node en 127.0.0.1:3001)
+#   pruebas    → https://TU_IP:8443   (Node en 127.0.0.1:3002)
+# Reemplazar TU_IP (p. ej. 203.0.113.10). Requiere el snippet ar-imports-app.conf
+# en /etc/nginx/snippets/. Ver deploy/README.md.
+
+upstream ar_imports_production {
+    server 127.0.0.1:3001;
+    keepalive 16;
+}
+
+upstream ar_imports_staging {
+    server 127.0.0.1:3002;
+    keepalive 16;
+}
+
+# Producción
+server {
+    listen 443 ssl default_server;
+    server_name _;
+
+    ssl_certificate     /etc/letsencrypt/live/TU_IP/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/TU_IP/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /srv/ar-imports/production/client/dist;
+    set $ar_upstream ar_imports_production;
+    include snippets/ar-imports-app.conf;
+}
+
+# Pruebas
+server {
+    listen 8443 ssl default_server;
+    server_name _;
+
+    ssl_certificate     /etc/letsencrypt/live/TU_IP/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/TU_IP/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # http://TU_IP:8443 → https://TU_IP:8443
+    error_page 497 =301 https://$host:8443$request_uri;
+
+    # Opcional: limitar pruebas a IPs conocidas.
+    # allow 198.51.100.7;
+    # deny all;
+
+    root /srv/ar-imports/staging/client/dist;
+    set $ar_upstream ar_imports_staging;
+    include snippets/ar-imports-app.conf;
+}

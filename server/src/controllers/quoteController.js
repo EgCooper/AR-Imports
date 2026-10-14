@@ -468,7 +468,7 @@ export async function convertQuoteToClient(req, res) {
       estadoAnterior: null,
       estadoNuevo: estadoAuto,
       notas: 'Cliente creado desde cotización',
-      usuarioId: req.user?.id,
+      usuarioId: req.user?.userId,
     });
 
     const linked = await linkQuoteToClient(quoteId, clientId);

@@ -5,7 +5,17 @@ import { MongoClient } from 'mongodb';
 
 import { logger } from '../utils/logger.js';
 
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+// Por defecto fuerza DNS públicos (algunas redes no resuelven los registros SRV de Atlas).
+// MONGO_DNS_SERVERS=system usa el resolver del sistema; también acepta una lista separada por comas.
+const dnsServers = process.env.MONGO_DNS_SERVERS?.trim() || '8.8.8.8,1.1.1.1';
+if (dnsServers !== 'system') {
+  dns.setServers(
+    dnsServers
+      .split(',')
+      .map((server) => server.trim())
+      .filter(Boolean)
+  );
+}
 
 const uri = process.env.DATABASE_URL;
 

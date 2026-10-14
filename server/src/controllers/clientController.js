@@ -120,7 +120,7 @@ export async function registerClient(req, res) {
       estadoAnterior: null,
       estadoNuevo: fields.estadoAuto ?? 'USA',
       notas: 'Registro inicial del cliente',
-      usuarioId: req.user?.id,
+      usuarioId: req.user?.userId,
     });
 
     return sendSuccess(res, 201, {
@@ -263,7 +263,7 @@ export async function updateStatus(req, res) {
         clienteId: id,
         estadoAnterior: previous.estadoAuto ?? null,
         estadoNuevo: estadoAuto,
-        usuarioId: req.user?.id,
+        usuarioId: req.user?.userId,
       });
     }
 

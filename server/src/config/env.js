@@ -4,6 +4,7 @@ dotenv.config();
 
 const WEAK_SECRETS = new Set([
   'tu_clave_secreta_aqui',
+  'cambia_este_secreto_por_uno_largo_y_aleatorio',
   'secret',
   'changeme',
   'jwt_secret',
@@ -13,13 +14,20 @@ const WEAK_SECRETS = new Set([
 ]);
 
 /**
+ * Indica si un JWT_SECRET es inseguro (vacío, corto o valor de ejemplo conocido).
+ * @param {string|undefined} secret
+ * @returns {boolean}
+ */
+export function isWeakJwtSecret(secret) {
+  return !secret || secret.length < 32 || WEAK_SECRETS.has(secret.toLowerCase());
+}
+
+/**
  * Valida variables de entorno críticas al arrancar el servidor.
  * Termina el proceso si JWT_SECRET o DATABASE_URL no son seguros/válidos.
  */
 export function assertEnv() {
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret || secret.length < 32 || WEAK_SECRETS.has(secret.toLowerCase())) {
+  if (isWeakJwtSecret(process.env.JWT_SECRET)) {
     console.error(
       'JWT_SECRET inválido: define un secreto de al menos 32 caracteres (no uses el valor de ejemplo).'
     );
@@ -42,6 +50,18 @@ export function getCorsOrigins() {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+}
+
+/**
+ * Valor de `trust proxy` para Express (TRUST_PROXY). Default: 1 salto (nginx).
+ * Un número indica cuántos proxies hay delante; otro valor se pasa tal cual
+ * (p. ej. 'loopback' o lista de rangos IP).
+ * @returns {number|string}
+ */
+export function getTrustProxy() {
+  const raw = process.env.TRUST_PROXY?.trim();
+  if (!raw) return 1;
+  return /^\d+$/.test(raw) ? Number(raw) : raw;
 }
 
 /**

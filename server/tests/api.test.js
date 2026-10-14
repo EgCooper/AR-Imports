@@ -55,4 +55,19 @@ describe('API HTTP', () => {
     assert.equal(res.status, 401);
     assert.equal(res.body.success, false);
   });
+
+  it('POST /api/auth/refresh no comparte el límite de intentos de login', async () => {
+    for (let i = 0; i < 25; i += 1) {
+      const res = await request(app).post('/api/auth/refresh');
+      assert.equal(res.status, 401);
+    }
+  });
+
+  it('POST /api/auth/login bloquea tras 20 intentos fallidos', async () => {
+    let res;
+    for (let i = 0; i < 21; i += 1) {
+      res = await request(app).post('/api/auth/login').send({ email: 'x', password: 'x' });
+    }
+    assert.equal(res.status, 429);
+  });
 });

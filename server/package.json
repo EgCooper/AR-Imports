@@ -2,6 +2,9 @@
   "name": "arr-imports-server",
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
@@ -10,21 +13,22 @@
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\"",
     "cleanup:uploads": "node src/scripts/cleanupOrphanUploads.js",
-    "cleanup:uploads:dry-run": "node src/scripts/cleanupOrphanUploads.js --dry-run"
+    "cleanup:uploads:dry-run": "node src/scripts/cleanupOrphanUploads.js --dry-run",
+    "create-user": "node src/scripts/createUser.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "compression": "^1.8.1",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-rate-limit": "^8.5.2",
     "helmet": "^8.2.0",
-    "image-size": "^2.0.2",
+    "image-size": "^2.0.4",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.3.0",
-    "multer": "^2.2.0",
+    "multer": "^2.4.0",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0"
   },

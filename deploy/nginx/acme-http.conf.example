@@ -1,0 +1,16 @@
+# Puerto 80: responde la validación de Let's Encrypt y redirige el resto a HTTPS.
+# Se instala primero, antes de tener certificado. Ver deploy/README.md.
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/letsencrypt;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}

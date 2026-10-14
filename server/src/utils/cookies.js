@@ -1,5 +1,8 @@
-const ACCESS_COOKIE = 'accessToken';
-const REFRESH_COOKIE = 'refreshToken';
+// Las cookies no distinguen puerto: si dos ambientes comparten host (https://IP y
+// https://IP:8443), COOKIE_PREFIX evita que una sesión pise a la otra.
+const COOKIE_PREFIX = process.env.COOKIE_PREFIX || '';
+const ACCESS_COOKIE = `${COOKIE_PREFIX}accessToken`;
+const REFRESH_COOKIE = `${COOKIE_PREFIX}refreshToken`;
 
 function cookieOptions(maxAgeMs) {
   const isProduction = process.env.NODE_ENV === 'production';
