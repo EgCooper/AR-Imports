@@ -18,6 +18,14 @@ services:
       DATABASE_URL: "mongodb://cooper:${MONGO_APP_PASSWORD:?Falta MONGO_APP_PASSWORD}@mongo:27017/ar_imports"
     volumes:
       - uploads:/app/uploads
+  frontend:
+    build:
+      context: ./client
+      dockerfile: dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
 
 volumes:
   mongo_data:
