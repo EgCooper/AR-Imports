@@ -16,6 +16,7 @@ services:
       PORT: "3001"
       JWT_SECRET: "${JWT_SECRET:?Falta JWT_SECRET}"
       DATABASE_URL: "mongodb://cooper:${MONGO_APP_PASSWORD:?Falta MONGO_APP_PASSWORD}@mongo:27017/ar_imports"
+      CORS_ORIGIN: "${CORS_ORIGIN:?Falta CORS_ORIGIN}"
     volumes:
       - uploads:/app/uploads
   frontend:
