@@ -7,32 +7,30 @@ Sistema ERP para la gestión de vehículos importados desde EEUU a Bolivia.
 ```
 ARR-Imports/
 ├── server/          → Backend (Node.js + Express + MongoDB)
-│   ├── src/
-│   ├── package.json
-│   └── .env
-├── client/          → Frontend (React)
-│   ├── src/
-│   └── package.json
-└── deploy/          → Plantillas de despliegue (nginx)
+└── client/          → Frontend (React + Vite)
 ```
 
-Requiere Node.js 20.19 o superior (recomendado: 24 LTS, ver `.nvmrc`).
+Para ejecutar el proyecto en local necesitas Node.js 20.19 o superior y una instancia de MongoDB. El archivo `.nvmrc` indica la versión de Node.js recomendada.
 
 ## Backend (`server/`)
 
+Crea el .env en base al ejemplo y apunta a direcciones que usen tus servicios
+
+Entra en `server` e instala las dependencias.
+
 ```bash
 cd server
-cp .env.example .env   # configurar variables (JWT_SECRET: openssl rand -hex 48)
-npm install
-npm run dev            # http://localhost:3001
+npm ci
+```
+```bash
+npm run dev
 ```
 
 ### Crear usuarios
 
-No hay pantalla de registro. Los usuarios se crean desde el servidor:
+Crea el usuario desde la carpeta `server`.
 
 ```bash
-cd server
 npm run create-user -- --email usuario@dominio.com --nombre "Nombre Apellido"
 ```
 
@@ -40,24 +38,12 @@ La contraseña se pide por consola (mínimo 8 caracteres, con letras y números)
 
 ## Frontend (`client/`)
 
+Desde la raíz del proyecto, en otra terminal, ejecuta estos comandos.
+
 ```bash
 cd client
-cp .env.example .env   # opcional
-npm install
-npm run dev            # http://localhost:5173
+npm ci
+npm run dev
 ```
 
-## API
-
-Base URL: `http://localhost:3001/api`
-
-## Despliegue en VPS
-
-Guía paso a paso en [`deploy/README.md`](deploy/README.md). Producción y pruebas corren
-en la misma VPS: MongoDB en Docker, Node con PM2 y nginx con HTTPS. Lo esencial:
-
-- HTTPS es obligatorio, también en pruebas: con `NODE_ENV=production` las cookies de
-  sesión son `Secure`.
-- Un solo proceso de Node por ambiente (PM2 en modo fork, no cluster): el límite de
-  peticiones y la cuota de subida se guardan en memoria.
-- Respaldar la base de MongoDB y la carpeta de uploads (`UPLOAD_DIR`).
+Abre [http://localhost:5173](http://localhost:5173). La API está en `http://localhost:3001/api`. Para comprobar que MongoDB responde, abre [http://localhost:3001/api/ready](http://localhost:3001/api/ready).

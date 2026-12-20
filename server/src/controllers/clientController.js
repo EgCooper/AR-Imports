@@ -30,30 +30,23 @@ function parseClientListQuery(query) {
   return { estadoAuto, search, fechaDesde, fechaHasta, incluirArchivados };
 }
 
-function validateClientBody(body, res, { requireCi = false } = {}) {
+function validateClientBody(body, res, { requireAll = true } = {}) {
   const {
     nombreCompleto,
     telefono,
     vin,
     ci,
-    lote,
     costoTotalPactado,
     estadoAuto,
     fotoAutoUrl,
   } = body;
 
-  if (!nombreCompleto || !telefono || !vin || costoTotalPactado === undefined) {
+  if (requireAll && (!nombreCompleto || !telefono || !vin || !ci || costoTotalPactado === undefined)) {
     sendError(
       res,
       400,
-      'Los campos nombreCompleto, telefono, vin y costoTotalPactado son requeridos'
+      'Los campos nombreCompleto, telefono, vin, ci y costoTotalPactado son requeridos'
     );
-    return null;
-  }
-
-  const ciNormalizado = typeof ci === 'string' ? ci.trim() : '';
-  if ((ci != null && typeof ci !== 'string') || (requireCi && !ciNormalizado)) {
-    sendError(res, 400, 'El CI debe ser un texto válido');
     return null;
   }
 
@@ -78,7 +71,6 @@ function validateClientBody(body, res, { requireCi = false } = {}) {
     telefono: telefono != null ? String(telefono).trim() : undefined,
     vehiculo: body.vehiculo,
     vin: vin != null ? String(vin).trim() : undefined,
-    ci: ciNormalizado || undefined,
     lote: lote != null ? String(lote).trim() : undefined,
     fotoAutoUrl,
     costoTotalPactado: costo,
@@ -113,7 +105,7 @@ function formatClients(clients) {
  */
 export async function registerClient(req, res) {
   try {
-    const fields = validateClientBody(req.body, res, { requireCi: true });
+    const fields = validateClientBody(req.body, res);
     if (!fields) return;
 
     const resultado = await createClient({

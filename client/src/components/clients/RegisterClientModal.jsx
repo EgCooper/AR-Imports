@@ -130,7 +130,6 @@ export default function RegisterClientModal({
         vehiculo: client.vehiculo ?? '',
         vin: client.vin ?? '',
         ci: client.ci ?? '',
-        lote: client.lote ?? '',
         costoTotalPactado: String(client.costoTotalPactado ?? ''),
         estadoAuto: client.estadoAuto ?? 'USA',
       });
@@ -182,16 +181,8 @@ export default function RegisterClientModal({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="VIN *" name="vin" value={form.vin} onChange={handleChange} required />
-          <Field
-            label={isEdit ? 'CI (Carnet de identidad)' : 'CI (Carnet de identidad) *'}
-            name="ci"
-            value={form.ci}
-            onChange={handleChange}
-            required={!isEdit}
-          />
+          <Field label="Lote *" name="lote" value={form.lote} onChange={handleChange} required />
         </div>
-
-        {isEdit && <Field label="Lote" name="lote" value={form.lote} onChange={handleChange} />}
 
         {!isEdit && (
           <VehiclePhotoUpload
