@@ -48,7 +48,7 @@ function ClientSelector({
           {loading
             ? 'Cargando clientes...'
             : selected
-              ? `${selected.nombreCompleto} · Lote ${selected.lote}`
+              ? `${selected.nombreCompleto} · ${selected.lote ? `Lote ${selected.lote}` : `VIN ${selected.vin}`}`
               : 'Busca y selecciona un cliente'}
         </span>
         <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
@@ -94,7 +94,7 @@ function ClientSelector({
                     >
                       <p className="font-medium text-slate-900">{client.nombreCompleto}</p>
                       <p className="mt-0.5 text-xs text-slate-500">
-                        Lote {client.lote} · VIN {client.vin}
+                        {client.lote && `Lote ${client.lote} · `}VIN {client.vin}
                       </p>
                     </button>
                   </li>

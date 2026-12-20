@@ -21,7 +21,8 @@ async function getClientsCollection() {
  * @param {string} clientData.nombreCompleto - Nombre completo del cliente.
  * @param {string} clientData.telefono - Teléfono de contacto.
  * @param {string} clientData.vin - Número VIN del vehículo.
- * @param {string} clientData.lote - Número de lote.
+ * @param {string} [clientData.ci] - Carnet de identidad del cliente.
+ * @param {string} [clientData.lote] - Número de lote del vehículo.
  * @param {string} [clientData.fotoAutoUrl] - URL de la foto del vehículo (opcional).
  * @param {number} clientData.costoTotalPactado - Costo total acordado.
  * @param {string} [clientData.estadoAuto='USA'] - Estado del vehículo (USA, CHILE, ADUANA_BOLIVIA, TALLER).
@@ -35,7 +36,8 @@ export async function createClient(clientData) {
     telefono: clientData.telefono,
     vehiculo: clientData.vehiculo?.trim() || null,
     vin: clientData.vin,
-    lote: clientData.lote,
+    ci: clientData.ci ?? null,
+    lote: clientData.lote ?? null,
     fotoAutoUrl: clientData.fotoAutoUrl ?? null,
     costoTotalPactado: clientData.costoTotalPactado,
     estadoAuto: clientData.estadoAuto ?? 'USA',
@@ -202,11 +204,16 @@ export async function updateClientById(id, fields) {
     telefono: fields.telefono,
     vehiculo: fields.vehiculo?.trim() || null,
     vin: fields.vin,
-    lote: fields.lote,
     costoTotalPactado: fields.costoTotalPactado,
     updatedAt: new Date(),
   };
 
+  if (fields.ci !== undefined) {
+    update.ci = fields.ci;
+  }
+  if (fields.lote !== undefined) {
+    update.lote = fields.lote || null;
+  }
   if (fields.fotoAutoUrl !== undefined) {
     update.fotoAutoUrl = fields.fotoAutoUrl;
   }

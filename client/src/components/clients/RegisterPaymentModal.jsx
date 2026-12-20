@@ -201,7 +201,9 @@ export default function RegisterPaymentModal({
             >
               <option value="">Selecciona un cliente</option>
               {clients.map((c) => (
-                <option key={c.id} value={c.id}>{c.nombreCompleto} · Lote {c.lote}</option>
+                <option key={c.id} value={c.id}>
+                  {c.nombreCompleto} · {c.lote ? `Lote ${c.lote}` : `VIN ${c.vin}`}
+                </option>
               ))}
             </select>
           </div>
