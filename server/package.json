@@ -9,6 +9,7 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "node --test tests/**/*.test.js",
+    "test:integration": "node --test tests/integration/clientPayments.integration.js",
     "lint": "eslint src tests",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\"",

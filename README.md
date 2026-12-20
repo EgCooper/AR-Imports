@@ -47,3 +47,9 @@ npm run dev
 ```
 
 Abre [http://localhost:5173](http://localhost:5173). La API está en `http://localhost:3001/api`. Para comprobar que MongoDB responde, abre [http://localhost:3001/api/ready](http://localhost:3001/api/ready).
+
+## Pruebas
+
+Ejecuta `npm test` desde `server` y desde `client` para correr las pruebas de cada parte.
+
+Desde `server`, ejecuta `npm run test:integration` para probar clientes y pagos contra MongoDB. La suite usa `mongodb://127.0.0.1:27017` por defecto. Puedes apuntarla a otra instancia de pruebas con `TEST_DATABASE_URL`. La suite crea y elimina una base temporal propia en cada ejecución.
