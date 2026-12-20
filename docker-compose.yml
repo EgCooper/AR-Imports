@@ -4,8 +4,10 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Missing MONGO_INITDB_ROOT_USERNAME environment variable}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Missing MONGO_ROOT_PASSWORD environment variable}
+      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD:?Falta MONGO_APP_PASSWORD}"
     volumes:
       - mongo_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/01-app-user.js:ro
   
 
 volumes:
