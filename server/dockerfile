@@ -1,5 +1,5 @@
 # debian image with nodejs 24 and npm 10 installed
-FROM node:24-bookworn-slim
+FROM node:24-bookworm-slim
 # define app as working directory /app/src
 WORKDIR /app
 # set environment variable NODE_ENV to production
