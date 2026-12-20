@@ -11,7 +11,7 @@ RUN npm ci --omit=dev
 # copy code to working directory
 COPY src ./src
 # create folders for uploads and set permissions for node user
-RUN mkdir -p app/uploads && chown node:node app/uploads
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
 # switch to node user
 USER node
 # expose port 3001 for the app
