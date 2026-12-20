@@ -1,0 +1,12 @@
+services:
+  mongo:
+    image : mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Missing MONGO_INITDB_ROOT_USERNAME environment variable}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Missing MONGO_ROOT_PASSWORD environment variable}
+    volumes:
+      - mongo_data:/data/db
+  
+
+volumes:
+  mongo_data:
