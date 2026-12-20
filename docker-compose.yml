@@ -1,6 +1,7 @@
 services:
   mongo:
     image : mongo:8.0
+    restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Missing MONGO_INITDB_ROOT_USERNAME environment variable}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Missing MONGO_ROOT_PASSWORD environment variable}
@@ -12,6 +13,7 @@ services:
     build:
       context: ./server
       dockerfile: dockerfile
+    restart: unless-stopped
     environment:
       PORT: "3001"
       JWT_SECRET: "${JWT_SECRET:?Falta JWT_SECRET}"
@@ -23,6 +25,7 @@ services:
     build:
       context: ./client
       dockerfile: dockerfile
+    restart: unless-stopped
     depends_on:
       - backend
     ports:
