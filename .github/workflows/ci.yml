@@ -5,5 +5,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: test runner
-        run: echo "Hello World"
+      - name : download code
+        uses: actions/checkout@v7
+
+      - name : verify files of project
+        run: ls server/package.json client/package.json
