@@ -10,3 +10,11 @@ jobs:
 
       - name : verify files of project
         run: ls server/package.json client/package.json
+      
+      - name : configure nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      
+      - name : verify nodejs version
+        run: node --version npm --version
