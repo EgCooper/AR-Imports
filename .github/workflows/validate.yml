@@ -1,4 +1,4 @@
-name: CI
+name: Validate
 
 on:
   push:
@@ -68,4 +68,25 @@ jobs:
           MONGO_APP_PASSWORD: ci-build-placeholder
           JWT_SECRET: ci-build-placeholder-for-compose-only
           CORS_ORIGIN: http://localhost:8080
-        run: docker compose build backend frontend
+        run: docker compose -p ar-imports build backend frontend
+
+      - name: Export validated images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker image save --output ar-imports-images.tar ar-imports-backend:latest ar-imports-frontend:latest
+
+      - name: Upload images for publishing
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-images
+          path: ar-imports-images.tar
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: validate
+    permissions:
+      packages: write
+    uses: ./.github/workflows/publish-images.yml

@@ -1,0 +1,34 @@
+name: Publish images
+
+on:
+  workflow_call:
+
+jobs:
+  ghcr:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download validated images
+        uses: actions/download-artifact@v8
+        with:
+          name: release-images
+
+      - name: Load validated images
+        run: docker image load --input ar-imports-images.tar
+
+      - name: Sign in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Publish images tagged with the commit
+        shell: bash
+        run: |
+          image_prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ar-imports"
+          backend_image="$image_prefix-backend:$GITHUB_SHA"
+          frontend_image="$image_prefix-frontend:$GITHUB_SHA"
+
+          docker image tag ar-imports-backend:latest "$backend_image"
+          docker image tag ar-imports-frontend:latest "$frontend_image"
+          docker image push "$backend_image"
+          docker image push "$frontend_image"
