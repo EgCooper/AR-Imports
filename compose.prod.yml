@@ -1,0 +1,7 @@
+services:
+  backend:
+    build: !reset null
+    image: "ghcr.io/egcooper/ar-imports-backend:${APP_VERSION:?Falta APP_VERSION}"
+  frontend:
+    build: !reset null
+    image: "ghcr.io/egcooper/ar-imports-frontend:${APP_VERSION:?Falta APP_VERSION}"
