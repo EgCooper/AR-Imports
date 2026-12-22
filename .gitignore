@@ -51,3 +51,7 @@ temp/
 
 # Imágenes subidas por usuarios
 server/uploads/
+
+# Extras
+
+CHECKLIST.md

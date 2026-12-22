@@ -1,0 +1,46 @@
+name: Validate frontend
+
+on:
+  workflow_call:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download code
+        uses: actions/checkout@v7
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: client
+        run: npm test
+
+      - name: Build the frontend image
+        env:
+          MONGO_ROOT_PASSWORD: ci-build-placeholder
+          MONGO_APP_PASSWORD: ci-build-placeholder
+          JWT_SECRET: ci-build-placeholder-for-compose-only
+        run: docker compose --env-file .env.example -p ar-imports build frontend
+
+      - name: Export the frontend image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker image save --output ar-imports-frontend.tar ar-imports-frontend:latest
+
+      - name: Upload the frontend image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-frontend-image
+          path: ar-imports-frontend.tar
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
