@@ -1,20 +1,71 @@
-name : CI
-on: push
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017/tcp
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
     steps:
-      - name : download code
+      - name: Download code
         uses: actions/checkout@v7
 
-      - name : verify files of project
+      - name: Verify project files
         run: ls server/package.json client/package.json
-      
-      - name : configure nodejs
+
+      - name: Configure Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      
-      - name : verify nodejs version
-        run: node --version npm --version
+
+      - name: Verify Node.js and npm versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run backend tests
+        working-directory: server
+        run: npm test
+
+      - name: Run backend integration tests
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: "mongodb://127.0.0.1:${{ job.services.mongo.ports['27017'] }}"
+        run: npm run test:integration
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: client
+        run: npm test
+
+      - name: Build Docker images
+        env:
+          MONGO_INITDB_ROOT_USERNAME: ci
+          MONGO_ROOT_PASSWORD: ci-build-placeholder
+          MONGO_APP_PASSWORD: ci-build-placeholder
+          JWT_SECRET: ci-build-placeholder-for-compose-only
+          CORS_ORIGIN: http://localhost:8080
+        run: docker compose build backend frontend
