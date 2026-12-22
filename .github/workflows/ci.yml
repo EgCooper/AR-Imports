@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  validate:
     runs-on: ubuntu-latest
     services:
       mongo:
@@ -43,11 +43,11 @@ jobs:
         working-directory: server
         run: npm ci
 
-      - name: Run backend tests
+      - name: Run backend validate
         working-directory: server
         run: npm test
 
-      - name: Run backend integration tests
+      - name: Run backend integration validate
         working-directory: server
         env:
           TEST_DATABASE_URL: "mongodb://127.0.0.1:${{ job.services.mongo.ports['27017'] }}"
@@ -57,7 +57,7 @@ jobs:
         working-directory: client
         run: npm ci
 
-      - name: Run frontend tests
+      - name: Run frontend validate
         working-directory: client
         run: npm test
 
