@@ -8,13 +8,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download validated images
+      - name: Download the backend image
         uses: actions/download-artifact@v8
         with:
-          name: release-images
+          name: release-backend-image
+
+      - name: Download the frontend image
+        uses: actions/download-artifact@v8
+        with:
+          name: release-frontend-image
 
       - name: Load validated images
-        run: docker image load --input ar-imports-images.tar
+        run: |
+          docker image load --input ar-imports-backend.tar
+          docker image load --input ar-imports-frontend.tar
 
       - name: Sign in to GHCR
         env:

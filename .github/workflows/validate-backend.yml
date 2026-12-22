@@ -1,0 +1,62 @@
+name: Validate backend
+
+on:
+  workflow_call:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8.0
+        ports:
+          - 27017/tcp
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Download code
+        uses: actions/checkout@v7
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run backend tests
+        working-directory: server
+        run: npm test
+
+      - name: Run backend integration tests
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: "mongodb://127.0.0.1:${{ job.services.mongo.ports['27017'] }}"
+        run: npm run test:integration
+
+      - name: Build the backend image
+        env:
+          MONGO_ROOT_PASSWORD: ci-build-placeholder
+          MONGO_APP_PASSWORD: ci-build-placeholder
+          JWT_SECRET: ci-build-placeholder-for-compose-only
+        run: docker compose --env-file .env.example -p ar-imports build backend
+
+      - name: Export the backend image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker image save --output ar-imports-backend.tar ar-imports-backend:latest
+
+      - name: Upload the backend image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-backend-image
+          path: ar-imports-backend.tar
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
