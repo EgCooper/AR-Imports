@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image : mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Missing MONGO_INITDB_ROOT_USERNAME environment variable}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Missing MONGO_ROOT_PASSWORD environment variable}
+      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD:?Falta MONGO_APP_PASSWORD}"
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/01-app-user.js:ro
+  backend:
+    build:
+      context: ./server
+      dockerfile: dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "3001"
+      JWT_SECRET: "${JWT_SECRET:?Falta JWT_SECRET}"
+      DATABASE_URL: "mongodb://cooper:${MONGO_APP_PASSWORD:?Falta MONGO_APP_PASSWORD}@mongo:27017/ar_imports"
+      CORS_ORIGIN: "${CORS_ORIGIN:?Falta CORS_ORIGIN}"
+    volumes:
+      - uploads:/app/uploads
+  frontend:
+    build:
+      context: ./client
+      dockerfile: dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  mongo_data:
+  uploads:

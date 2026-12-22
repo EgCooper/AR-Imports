@@ -9,7 +9,7 @@ import { logger } from './utils/logger.js';
 assertEnv();
 
 const PORT = process.env.PORT || 3001;
-/** Sin HOST escucha en todas las interfaces; en la VPS usar 127.0.0.1 (solo nginx). */
+/** Sin HOST escucha en todas las interfaces. */
 const HOST = process.env.HOST || undefined;
 const SHUTDOWN_TIMEOUT_MS = Number(process.env.SHUTDOWN_TIMEOUT_MS || 10_000);
 const ORPHAN_CLEANUP_INTERVAL_MS = Number(
@@ -41,8 +41,7 @@ let startupRetryTimer;
 let isShuttingDown = false;
 
 /**
- * Conecta MongoDB y crea índices; si falla reintenta (p. ej. tras reiniciar la VPS,
- * PM2 puede levantar Node antes que el contenedor de MongoDB).
+ * Conecta MongoDB y crea los índices. Reintenta si falla el arranque.
  */
 async function initializeApp() {
   try {

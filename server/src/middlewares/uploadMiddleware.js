@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import multer from 'multer';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-/** Raíz de archivos subidos. UPLOAD_DIR permite ubicarla fuera del código desplegado. */
+/** UPLOAD_DIR permite configurar la carpeta de archivos subidos. */
 export const UPLOAD_ROOT = process.env.UPLOAD_DIR
   ? path.resolve(process.env.UPLOAD_DIR)
   : path.join(__dirname, '../../uploads');

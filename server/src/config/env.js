@@ -53,7 +53,7 @@ export function getCorsOrigins() {
 }
 
 /**
- * Valor de `trust proxy` para Express (TRUST_PROXY). Default: 1 salto (nginx).
+ * Valor de `trust proxy` para Express (TRUST_PROXY). Por defecto, un salto.
  * Un número indica cuántos proxies hay delante; otro valor se pasa tal cual
  * (p. ej. 'loopback' o lista de rangos IP).
  * @returns {number|string}

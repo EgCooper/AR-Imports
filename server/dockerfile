@@ -1,0 +1,20 @@
+# debian image with nodejs 24 and npm 10 installed
+FROM node:24-bookworm-slim
+# define app as working directory /app/src
+WORKDIR /app
+# set environment variable NODE_ENV to production
+ENV NODE_ENV=production
+# copy json files to working directory 
+COPY package.json package-lock.json ./
+# install versions from package-lock.json and omit dev dependencies
+RUN npm ci --omit=dev
+# copy code to working directory
+COPY src ./src
+# create folders for uploads and set permissions for node user
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
+# switch to node user
+USER node
+# expose port 3001 for the app
+EXPOSE 3001
+# run the app with node src/index.js
+CMD ["node", "src/index.js"]
